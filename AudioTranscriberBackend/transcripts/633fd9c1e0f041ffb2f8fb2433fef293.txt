@@ -1,0 +1,3 @@
+[0.00 - 3.20]  Hello, this is a demo voice note for testing purposes.
+[3.20 - 6.00]  The quick brown fox jumps over the lazy dog.
+[6.00 - 12.00]  This sample is generated to help you test audio playback, transcription, or any voice related feature.

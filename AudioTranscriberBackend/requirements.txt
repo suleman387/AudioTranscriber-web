@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+faster-whisper         # Instead of OpenAI Whisper
+aiofiles               # Async file operations
+fpdf                   # PDF generation
+python-docx            # DOCX generation
+python-multipart       # Form data parsing
+pywebview
+torch
+

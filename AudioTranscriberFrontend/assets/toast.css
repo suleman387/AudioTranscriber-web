@@ -1,0 +1,4 @@
+.toast { padding: 8px 12px; margin: 5px 0; border-radius: 4px; color: #fff; }
+.toast.info { background: #2196F3; }
+.toast.success { background: #4CAF50; }
+.toast.error { background: #f44336; }
