@@ -1,73 +1,122 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Audio Transcriber — Transcribe · Persona · Clustering</title>
   <link rel="stylesheet" href="/static/css/style.css"/>
-  <title>Audio Transcriber (Multi-File)</title>
 </head>
 <body>
   <div class="container">
-    <h1>Audio Transcriber (Multi-File)</h1>
+    <h1>Audio Transcriber — Transcribe · Persona · Clustering</h1>
 
-    <!-- Upload form -->
-    <form id="upload-form" autocomplete="off">
-      <input type="file" id="audio-file" accept="audio/*" multiple required />
-      <button type="submit">Transcribe All</button>
-    </form>
-
-    <!-- Progress & Toasts -->
-    <progress id="progress-bar" max="100" style="display:none; width:100%; margin:10px 0;"></progress>
-    <div id="notifications" aria-live="polite" aria-atomic="true"></div>
-
-    <!-- Dropdown of transcripts -->
-    <div id="transcript-selector" style="display:none; margin:10px 0;">
-      <label for="file-select">Choose file:</label>
-      <select id="file-select" aria-label="Select transcript file"></select>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab-transcribe">Transcribe</button>
+      <button class="tab-btn" data-tab="tab-persona">Persona</button>
+      <button class="tab-btn" data-tab="tab-cluster">Clustering</button>
     </div>
 
-    <!-- Search across transcripts -->
-    <input
-      type="text"
-      id="search-input"
-      placeholder="Search across transcripts..."
-      style="width:100%; padding:8px; margin:10px 0;"
-      aria-label="Search transcripts"
-    />
+    <!-- TRANSCRIBE -->
+    <div id="tab-transcribe" class="tab active">
+      <form id="upload-form" autocomplete="off" novalidate>
+        <label>Select audio files (multiple)</label>
+        <input type="file" id="audio-file" accept="audio/*" multiple />
+        <div style="margin-top:10px;">
+          <button id="transcribe-btn" type="submit">Transcribe All</button>
+        </div>
+      </form>
 
-    <!-- Global search results -->
-    <div id="search-results" style="display:none; border:1px solid #007bff; padding:10px; margin:10px 0;">
-      <h3>Search Results</h3>
-      <div id="results-content"></div>
+      <div id="progress-bar" style="display:none;"><div class="progress-fill" style="width:0%"></div></div>
+      <div id="notifications"></div>
+
+      <div id="transcript-selector" style="display:none; margin:10px 0;">
+        <label for="file-select">Choose file:</label>
+        <select id="file-select"></select>
+      </div>
+
+      <input id="search-input" type="text" placeholder="Search across transcripts..." />
+
+      <div id="search-results" style="display:none;">
+        <h3>Search Results</h3>
+        <div id="results-content"></div>
+      </div>
+
+      <div id="transcript-container"></div>
+      <div id="download-links" class="downloads" style="margin-top:10px;"></div>
     </div>
 
-    <!-- Single transcript section -->
-    <div id="transcript-container" style="margin-top:10px;"></div>
-
-    <!-- Download links for selected file -->
-    <div id="download-links" class="downloads" style="margin-top:10px;"></div>
-
-    <!-- Persona Matching Section -->
-    <div class="persona-section" style="margin: 20px 0;">
+    <!-- PERSONA -->
+    <div id="tab-persona" class="tab">
       <h3>Persona Matching</h3>
-      <div class="persona-input-group" style="display:flex; gap:8px; align-items:center;">
+      <div class="persona-input-group">
         <input type="file" id="persona-file" accept=".txt,.docx" />
         <button id="match-persona-btn" type="button">Match Persona</button>
       </div>
+
+      <div id="persona-results" style="display:none; margin-top:12px;">
+        <h3>Match Scores</h3>
+        <ul id="persona-scores"></ul>
+
+        <h3>Best Matching Transcript</h3>
+        <div id="best-transcript"></div>
+        <div id="best-download-links" class="downloads" style="margin-top:10px;"></div>
+      </div>
     </div>
 
-    <!-- Persona Results -->
-    <div id="persona-results" style="display:none; margin:10px 0;">
-      <h3>Match Scores</h3>
-      <ul id="persona-scores"></ul>
-      <h3>Best Matching Transcript</h3>
-      <div id="best-transcript"></div>
+    <!-- CLUSTER -->
+    <div id="tab-cluster" class="tab">
+      <h3>TF-IDF Clustering</h3>
+      <p>Choose files or a folder. Provide categories (comma or newline separated). Files that match a category with similarity ≥ threshold will be copied into transcripts/clusters/&lt;category&gt;/</p>
+
+      <form id="cluster-form" onsubmit="return false;">
+        <label>Choose folder / files</label>
+        <input type="file" id="cluster-files" webkitdirectory directory multiple />
+
+        <label style="display:block; margin-top:10px;">Categories (comma or newline separated)</label>
+        <textarea id="cluster-categories" rows="4" style="width:100%;"></textarea>
+
+        <div style="margin-top:10px;">
+          <label>Similarity threshold (0.0 - 1.0)</label>
+          <input id="cluster-threshold" type="number" min="0" max="1" step="0.01" value="0.25" style="width:120px" />
+        </div>
+
+        <div style="margin-top:8px;">
+          <label>Min file size (KB)</label>
+          <select id="cluster-min-size">
+            <option value="0">0 KB</option>
+            <option value="5">5 KB</option>
+            <option value="6">6 KB</option>
+            <option value="8">8 KB</option>
+            <option value="10">10 KB</option>
+            <option value="13">13 KB</option>
+            <option value="15">15 KB</option>
+            <option value="17">17 KB</option>
+            <option value="20">20 KB</option>
+          </select>
+
+          <label style="margin-left:12px;">
+            <input type="checkbox" id="cluster-require-two"> Require ≥ 2 participants
+          </label>
+        </div>
+
+        <div style="margin-top:10px;">
+          <button id="cluster-btn" type="button">Run Clustering</button>
+        </div>
+      </form>
+
+      <div id="cluster-results" style="display:none; margin-top:12px;">
+        <h3>Cluster Results</h3>
+        <div id="cluster-summary"></div>
+        <div id="cluster-mapping"></div>
+      </div>
     </div>
+
   </div>
 
-  <!-- mark.js for highlighting (used by search/highlight helpers) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mark.js/8.11.1/mark.min.js"></script>
-  <!-- main JS (make sure path matches app.static mounting) -->
+  <!-- <script>
+  
+  window.BACKEND_URL = "https://your-backend.onrender.com";</script> -->
   <script src="/static/js/main.js"></script>
 </body>
 </html>
